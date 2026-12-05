@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "ember",
+	"version": "${version}",
+	"name": "Ember Client",
+	"description": "A lightweight PvP/QoL client: draggable HUD (FPS, CPS, keystrokes, coordinates, armor, ping, speed, clock) and smooth zoom.",
+	"authors": ["You"],
+	"license": "CC0-1.0",
+	"icon": "assets/ember/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.ember.client.EmberClient"]
+	},
+	"mixins": [
+		{ "config": "ember.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,17 @@
+# Build output and caches
+client/build/
+client/.gradle/
+client/run/
+client/bin/
+client/out/
+.gradle/
+launcher/node_modules/
+launcher/dist/
+*.log
+
+# Editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

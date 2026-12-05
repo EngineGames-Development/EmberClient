@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://cdn.modrinth.com; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Ember Launcher</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="features.css">
+</head>
+<body data-theme="fire">
+  <canvas id="embers"></canvas>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="flame" viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs>
+        <path fill="url(#fg)" d="M12 2c1 3.5-1.6 5.4-1.6 8.1 0 1.2.8 2.1 1.9 2.1 1.6 0 2.3-1.6 1.9-3.8 2.6 1.8 4.3 4.6 4.3 7.4A6.5 6.5 0 0 1 12 22a6.5 6.5 0 0 1-6.5-6.2C5.5 10.6 10.8 8.4 12 2Z"/>
+      </svg>
+      <span>EMBER</span>
+    </div>
+    <div class="titlebar-right">
+    <div class="theme-btn" id="theme-switch">
+      <button data-theme="fire" title="Fire (dark)">🔥</button>
+      <button data-theme="ice" title="Ice (light)">❄️</button>
+      <button data-theme="kawaii" title="Kawaii">🎀</button>
+    </div>
+    <div class="win-buttons">
+      <button data-win="min" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button data-win="max" aria-label="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+      <button data-win="close" class="close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+    </div>
+  </header>
+
+  <nav class="rail">
+    <div class="rail-pill"></div>
+    <button class="nav active" data-page="home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button class="nav" data-page="mods" title="Mods"><svg viewBox="0 0 24 24"><path d="M12 3 3 7.5 12 12l9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><span>Mods</span></button>
+    <button class="nav" data-page="servers" title="Servers"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/></svg><span>Servers</span></button>
+    <button class="nav" data-page="gallery" title="Gallery"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><span>Gallery</span></button>
+    <button class="nav" data-page="accounts" title="Accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Accounts</span></button>
+    <button class="nav" data-page="settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></button>
+    <button class="nav" data-page="console" title="Console"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg><span>Console</span></button>
+    <div class="rail-spacer"></div>
+    <button class="account-chip" id="chip" title="Switch account">
+      <canvas class="avatar" width="8" height="8"></canvas>
+    </button>
+  </nav>
+
+  <main id="pages">
+    <!-- HOME -->
+    <section class="page active" data-page="home">
+      <div class="hero">
+        <div class="profile-bar stagger">
+          <label class="profile-pick" title="Profile"><span>Profile</span><select id="profile-select"></select></label>
+          <span class="tag" id="profile-tag">Minecraft <b id="mcver">26.2</b> · Fabric · Ember 1.0</span>
+          <button class="btn" id="profile-new">+ New profile</button>
+          <button class="btn danger" id="profile-delete" hidden>Remove</button>
+        </div>
+        <h1 class="stagger"><span id="headline-a">Play with</span> <span class="grad" id="headline-b">warmth.</span></h1>
+        <p class="lead stagger">A lightweight client with a clean, draggable HUD, smooth zoom and everything you need. Nothing you don't.</p>
+
+        <div class="play-row stagger">
+          <button id="play" class="play">
+            <span class="play-fill"></span>
+            <span class="play-shine"></span>
+            <span class="play-label"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><b>PLAY</b></span>
+          </button>
+          <div class="play-meta">
+            <div class="who"><canvas class="avatar" width="8" height="8"></canvas><div><b id="who-name">No account</b><small id="who-type">Add one to play</small></div></div>
+            <div class="progress-text" id="progress-text">Ready when you are.</div>
+            <div class="alt-play"><button class="btn" id="home-demo">Try the demo</button><span id="home-games"></span><button class="btn link" id="home-modes">Other ways to play</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats stagger" id="stats">
+        <div class="stat"><b id="st-time">0m</b><small>played</small></div>
+        <div class="stat"><b id="st-sessions">0</b><small>sessions</small></div>
+        <div class="stat"><b id="st-mods">0</b><small>extra mods</small></div>
+        <div class="stat"><b id="st-last">never</b><small>last played</small></div>
+      </div>
+      <div class="quick stagger" id="quick"></div>
+      <div class="cards">
+        <article class="card stagger"><div class="ico">⌖</div><h3>Draggable HUD</h3><p>FPS, CPS, keystrokes, coordinates, armor, potions, ping and more. Place them anywhere.</p></article>
+        <article class="card stagger"><div class="ico">◎</div><h3>Smooth zoom</h3><p>Hold <kbd>C</kbd> and scroll to dial it in, with a soft easing curve.</p></article>
+        <article class="card stagger"><div class="ico">☀</div><h3>Fullbright</h3><p>Press <kbd>G</kbd> to see in caves without torches.</p></article>
+        <article class="card stagger"><div class="ico">✦</div><h3>Made to fit you</h3><p>Accent colors, HUD scale, shadows. Open it all with <kbd>Right Shift</kbd>.</p></article>
+      </div>
+      <p class="disclaimer stagger">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+    </section>
+
+    <!-- MODS -->
+    <section class="page" data-page="mods">
+      <div class="page-head stagger">
+        <div><h2>Mods</h2><p class="sub">Browse Modrinth and add mods, resource packs and shaders in one click.</p></div>
+        <div class="seg" id="mod-tabs">
+          <button data-mtab="browse" class="on">Browse</button>
+          <button data-mtab="installed">Installed <span class="count" id="inst-count">0</span></button>
+        </div>
+      </div>
+      <div id="mod-browse">
+        <div class="search-row stagger">
+          <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mod-q" placeholder="Search mods…" spellcheck="false"></div>
+          <div class="seg small" id="mod-type">
+            <button data-type="mod" class="on">Mods</button><button data-type="resourcepack">Resource packs</button><button data-type="shader">Shaders</button>
+          </div>
+        </div>
+        <div class="mod-grid" id="mod-results"></div>
+        <div class="more"><button class="btn" id="mod-more" hidden>Load more</button></div>
+      </div>
+      <div id="mod-installed" hidden><div class="installed-list" id="installed-list"></div></div>
+    </section>
+
+    <!-- SERVERS -->
+    <section class="page" data-page="servers">
+      <h2 class="stagger">Servers</h2>
+      <p class="sub stagger">Save your favorite servers, see who's online, and jump straight in.</p>
+      <form class="server-add stagger" id="server-form">
+        <input id="srv-name" placeholder="Name (optional)" maxlength="40" spellcheck="false">
+        <input id="srv-addr" placeholder="Address, e.g. play.example.net" spellcheck="false">
+        <button class="btn primary" type="submit">Add server</button>
+      </form>
+      <div class="server-list" id="server-list"></div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="page" data-page="gallery">
+      <div class="page-head stagger">
+        <div><h2>Gallery</h2><p class="sub">Your screenshots. Press F2 in game to take one.</p></div>
+        <div class="row"><button class="btn" data-open="screenshots">Open folder</button><button class="btn" id="shots-refresh">Refresh</button></div>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- ACCOUNTS -->
+    <section class="page" data-page="accounts">
+      <h2 class="stagger">Accounts</h2>
+      <p class="sub stagger">Three ways to play Ember. The full game always needs a Minecraft: Java Edition you own.</p>
+      <div class="account-list" id="account-list"></div>
+      <div class="add-grid modes">
+        <div class="panel stagger mode-panel recommended">
+          <span class="badge">Recommended</span>
+          <h3>Official launcher</h3>
+          <p class="muted">Adds an “Ember Client” profile to Mojang’s Minecraft Launcher and opens it. You sign in there, as usual. Your normal .minecraft mods stay untouched.</p>
+          <button class="btn primary" id="official-play">Play with the official launcher</button>
+        </div>
+        <div class="panel stagger mode-panel">
+          <h3>Demo</h3>
+          <p class="muted">Mojang’s free demo world with Ember loaded. No account needed. Singleplayer only, so servers are off.</p>
+          <button class="btn" id="demo-play">Try the demo</button>
+        </div>
+        <div class="panel stagger mode-panel">
+          <h3>Microsoft sign-in</h3>
+          <p class="muted">Optional: play straight from Ember. Needs an Azure app ID approved by Mojang (Settings → Microsoft sign-in). Ownership is verified at sign-in and before every launch.</p>
+          <button class="btn" id="ms-login">Sign in with Microsoft</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" data-page="settings">
+      <h2 class="stagger">Settings</h2>
+      <p class="sub stagger">Saved automatically.</p>
+      <div class="settings">
+        <div class="setting stagger wide">
+          <label>Memory <span class="value" id="mem-value">4 GB</span></label>
+          <input type="range" id="memory" min="1024" max="16384" step="512">
+          <small>4–6 GB is plenty for most players.</small>
+        </div>
+        <div class="setting stagger"><label>Window width</label><input type="number" id="width" min="640"></div>
+        <div class="setting stagger"><label>Window height</label><input type="number" id="height" min="480"></div>
+        <label class="toggle stagger"><input type="checkbox" id="fullscreen"><span class="track"><span class="knob"></span></span>Start in fullscreen</label>
+        <label class="toggle stagger"><input type="checkbox" id="closeOnLaunch"><span class="track"><span class="knob"></span></span>Hide launcher while playing</label>
+        <label class="toggle stagger"><input type="checkbox" id="animations"><span class="track"><span class="knob"></span></span>Background animations</label>
+        <label class="toggle stagger"><input type="checkbox" id="sounds"><span class="track"><span class="knob"></span></span>Sounds</label>
+        <div class="setting stagger"><label>Volume <span class="value" id="vol-value">60%</span></label><input type="range" id="volume" min="0" max="100" step="5"></div>
+        <div class="setting stagger wide">
+          <label>Theme</label>
+          <div class="themes" id="theme-cards">
+            <button class="theme-card" data-theme="fire"><div class="preview fire"><span>🔥</span><span>✨</span><span>🔥</span></div><b>Fire</b><small>Dark · warm embers</small></button>
+            <button class="theme-card" data-theme="ice"><div class="preview ice"><span>❄️</span><span>✨</span><span>❄️</span></div><b>Ice</b><small>Light · gentle snowfall</small></button>
+            <button class="theme-card" data-theme="kawaii"><div class="preview kawaii"><span>🎀</span><span>💗</span><span>🎀</span></div><b>Kawaii</b><small>Pastel pink · hearts & bows</small></button>
+          </div>
+        </div>
+        <div class="setting stagger wide"><label>Java arguments</label><input id="jvmArgs" spellcheck="false"></div>
+        <div class="setting stagger wide">
+          <label>Microsoft sign-in · Azure client ID</label>
+          <input id="azureClientId" placeholder="00000000-0000-0000-0000-000000000000" spellcheck="false">
+          <small>Register an app in the Azure portal (personal Microsoft accounts, public client flows on), then ask Mojang to approve it for the Minecraft API.
+            <a href="#" data-url="https://portal.azure.com/">Azure portal</a> · <a href="#" data-url="https://aka.ms/mce-reviewappid">Request approval</a></small>
+        </div>
+        <div class="setting stagger wide">
+          <label>Updates <span class="value" id="upd-version"></span></label>
+          <div class="row">
+            <span id="upd-text" class="muted">Checking…</span>
+            <button class="btn" id="upd-check">Check now</button>
+            <button class="btn primary" id="upd-install" hidden>Restart and update</button>
+          </div>
+          <small>New versions are downloaded from GitHub in the background, verified, and installed when you restart the launcher.</small>
+        </div>
+        <div class="setting stagger wide">
+          <label>About</label>
+          <small>Ember is a free fan project. Minecraft is a trademark of Mojang AB. Ember downloads the game from Mojang's servers and never ships game files; you need your own copy of Minecraft. Use follows the <a href="#" data-url="https://www.minecraft.net/eula">Minecraft EULA</a> and <a href="#" data-url="https://www.minecraft.net/usage-guidelines">Usage Guidelines</a>.</small>
+          <small class="disclaimer">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</small>
+        </div>
+        <div class="setting stagger wide">
+          <label>Folders</label>
+          <div class="row">
+            <button class="btn" data-folder="instance">Game folder</button>
+            <button class="btn" data-folder="mods">Mods</button>
+            <button class="btn" data-folder="screenshots">Screenshots</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSOLE -->
+    <section class="page" data-page="console">
+      <div class="console-head stagger">
+        <h2>Console</h2>
+        <input id="log-filter" placeholder="Filter…" spellcheck="false">
+        <button class="btn" id="log-copy">Copy</button>
+        <button class="btn" id="log-clear">Clear</button>
+        <button class="btn danger" id="kill" disabled>Stop game</button>
+      </div>
+      <pre id="log" class="log stagger"></pre>
+    </section>
+  </main>
+
+  <div class="modal" id="profile-modal" hidden>
+    <div class="modal-card profile-card">
+      <h3>New profile</h3>
+      <p class="muted">Each profile has its own Minecraft version, mod loader, mods and worlds.</p>
+      <label class="field">Name<input id="np-name" maxlength="40" placeholder="My modpack" spellcheck="false"></label>
+      <label class="field">Minecraft version<select id="np-version"><option>Loading…</option></select></label>
+      <label class="field">Mod loader
+        <select id="np-loader">
+          <option value="fabric">Fabric</option>
+          <option value="quilt">Quilt</option>
+          <option value="vanilla">Vanilla (no mods)</option>
+        </select>
+      </label>
+      <small class="muted">The Ember HUD, zoom and fullbright are only in the “Ember Client” profile (Minecraft 26.2). Forge and NeoForge aren't supported yet.</small>
+      <div class="row center">
+        <button class="btn primary" id="np-create">Create</button>
+        <button class="btn" id="np-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="ms-modal" hidden>
+    <div class="modal-card">
+      <div class="spinner"></div>
+      <h3>Sign in with Microsoft</h3>
+      <p class="muted">Open the page below and enter this code:</p>
+      <button class="code" id="ms-code" title="Copy">••••••••</button>
+      <div class="row center">
+        <button class="btn primary" id="ms-open">Open login page</button>
+        <button class="btn" id="ms-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="mod-detail-modal" hidden>
+    <article class="mod-detail-card" role="dialog" aria-modal="true" aria-labelledby="mod-detail-title">
+      <header class="mod-detail-head">
+        <div class="mod-detail-project">
+          <div class="mod-detail-icon" id="mod-detail-icon"></div>
+          <div><small id="mod-detail-type"></small><h3 id="mod-detail-title">Project details</h3><p id="mod-detail-author"></p></div>
+        </div>
+        <button class="btn" id="mod-detail-close" aria-label="Close project details">✕</button>
+      </header>
+      <div class="mod-detail-meta" id="mod-detail-meta"></div>
+      <p class="mod-detail-summary" id="mod-detail-summary"></p>
+      <iframe class="mod-detail-body" id="mod-detail-body" sandbox="" title="Project description"></iframe>
+    </article>
+  </div>
+
+  <div class="mascot" id="mascot" title="Hi!">
+    <div class="bubble" id="bubble"></div>
+    <svg viewBox="0 0 120 120">
+      <defs>
+        <linearGradient id="mf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset=".6" stop-color="#ff9a2e"/><stop offset="1" stop-color="#ffd36b"/></linearGradient>
+        <linearGradient id="mi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset="1" stop-color="#9fdcff"/></linearGradient>
+        <radialGradient id="mk" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe1ee"/></radialGradient>
+      </defs>
+      <ellipse cx="60" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.18)"/>
+      <g class="body">
+        <!-- fire: a little flame -->
+        <g class="m-fire">
+          <path d="M60 8c8 18-6 24-6 36 0 6 4 9 8 9 7 0 9-8 7-17 14 9 23 23 23 38 0 20-14 34-32 34S28 94 28 74c0-30 26-38 32-66Z" fill="url(#mf)"/>
+          <path class="flicker" d="M60 58c4 8-2 11-2 17 0 3 2 5 4 5 4 0 5-4 4-8 6 4 9 9 9 15 0 9-7 15-15 15s-15-6-15-15c0-14 12-17 15-29Z" fill="#ffe7a3" opacity=".75"/>
+          <g transform="translate(0 2)">
+            <ellipse cx="48" cy="80" rx="7" ry="8.5" fill="#fff"/><ellipse cx="72" cy="80" rx="7" ry="8.5" fill="#fff"/>
+            <g class="pupil"><circle cx="48" cy="81" r="4" fill="#3a1606"/><circle cx="72" cy="81" r="4" fill="#3a1606"/><circle cx="49.5" cy="79" r="1.4" fill="#fff"/><circle cx="73.5" cy="79" r="1.4" fill="#fff"/></g>
+            <ellipse class="lid" cx="48" cy="80" rx="7.5" ry="9" fill="#ff8a2e"/><ellipse class="lid" cx="72" cy="80" rx="7.5" ry="9" fill="#ff8a2e"/>
+            <ellipse cx="39" cy="92" rx="5" ry="3" fill="#ff4d6d" opacity=".45"/><ellipse cx="81" cy="92" rx="5" ry="3" fill="#ff4d6d" opacity=".45"/>
+            <path d="M54 93q6 6 12 0" stroke="#3a1606" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- ice: a chubby ice cube -->
+        <g class="m-ice">
+          <rect x="24" y="36" width="72" height="70" rx="20" fill="url(#mi)" stroke="#bfe9ff" stroke-width="2"/>
+          <path d="M34 50q6-8 16-9" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>
+          <path d="M30 40q6 6 12 0q6 6 12 0q6 6 12 0q6 6 12 0q6 6 12 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".95"/>
+          <ellipse cx="48" cy="72" rx="6.5" ry="8" fill="#fff"/><ellipse cx="72" cy="72" rx="6.5" ry="8" fill="#fff"/>
+          <g class="pupil"><circle cx="48" cy="73" r="4" fill="#173a5c"/><circle cx="72" cy="73" r="4" fill="#173a5c"/><circle cx="49.5" cy="71" r="1.4" fill="#fff"/><circle cx="73.5" cy="71" r="1.4" fill="#fff"/></g>
+          <ellipse class="lid" cx="48" cy="72" rx="7" ry="8.5" fill="#bfe9ff"/><ellipse class="lid" cx="72" cy="72" rx="7" ry="8.5" fill="#bfe9ff"/>
+          <ellipse cx="38" cy="85" rx="5" ry="3" fill="#ff8fb3" opacity=".5"/><ellipse cx="82" cy="85" rx="5" ry="3" fill="#ff8fb3" opacity=".5"/>
+          <path d="M55 86q2.5 3 5 0q2.5 3 5 0" stroke="#173a5c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path class="sparkle" d="M100 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#7fe0ff"/>
+        </g>
+        <!-- kawaii: a round bunny with a bow -->
+        <g class="m-kawaii">
+          <ellipse cx="44" cy="30" rx="9" ry="20" fill="url(#mk)" stroke="#ffc6dc" stroke-width="2" transform="rotate(-12 44 30)"/>
+          <ellipse cx="76" cy="30" rx="9" ry="20" fill="url(#mk)" stroke="#ffc6dc" stroke-width="2" transform="rotate(12 76 30)"/>
+          <ellipse cx="44" cy="32" rx="4" ry="12" fill="#ffc6dc" transform="rotate(-12 44 32)"/>
+          <circle cx="60" cy="74" r="36" fill="url(#mk)" stroke="#ffc6dc" stroke-width="2"/>
+          <g transform="translate(80 22) rotate(18)">
+            <path d="M0 0c-14-12-22 0-14 8 6 6 14-3 14-8Zm0 0c14-12 22 0 14 8-6 6-14-3-14-8Z" fill="#ff5fa2"/>
+            <circle r="5" fill="#ff86b8"/>
+          </g>
+          <ellipse cx="47" cy="74" rx="5" ry="6.5" fill="#4a2038"/><ellipse cx="73" cy="74" rx="5" ry="6.5" fill="#4a2038"/>
+          <g class="pupil"><circle cx="48.5" cy="72" r="1.8" fill="#fff"/><circle cx="74.5" cy="72" r="1.8" fill="#fff"/></g>
+          <ellipse class="lid" cx="47" cy="74" rx="5.6" ry="7" fill="#fff4f8"/><ellipse class="lid" cx="73" cy="74" rx="5.6" ry="7" fill="#fff4f8"/>
+          <ellipse cx="36" cy="86" rx="6" ry="3.5" fill="#ff7fb0" opacity=".55"/><ellipse cx="84" cy="86" rx="6" ry="3.5" fill="#ff7fb0" opacity=".55"/>
+          <path d="M57 85q3 3 6 0" stroke="#4a2038" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path class="sparkle" d="M22 44l1.6 4.8 4.8 1.6-4.8 1.6L22 56.8l-1.6-4.8-4.8-1.6 4.8-1.6z" fill="#ffb0d0"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="lightbox" id="lightbox" hidden><img id="lb-img" alt=""><div class="lb-bar"><span id="lb-name"></span><button class="btn" id="lb-del">Move to trash</button><button class="btn" id="lb-close">Close</button></div></div>
+  <div id="toasts"></div>
+  <script src="../node_modules/marked/lib/marked.umd.js"></script>
+  <script src="../node_modules/dompurify/dist/purify.min.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>
