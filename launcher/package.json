@@ -1,14 +1,14 @@
 {
   "name": "ember-launcher",
   "productName": "Ember Launcher",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Launcher for Ember Client",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "check": "node --check main.js && node --check preload.js && node --check renderer/app.js && node --check renderer/features.js && node --check renderer/sound.js",
-    "test": "node --test test/safe.test.js test/servers.test.js test/modes.test.js test/profiles.test.js",
+    "test": "node --test test/safe.test.js test/servers.test.js test/modes.test.js test/profiles.test.js test/zip.test.js",
     "dist": "npm run verify && electron-builder --win nsis portable --publish never",
     "icon": "electron scripts/make-icon.js",
     "typecheck": "tsc -p .",

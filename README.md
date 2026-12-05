@@ -27,14 +27,13 @@ The jar lands in `client/build/libs/`. To use it without the launcher, install i
 
 ## Ember Launcher
 
-- **Three ways to play:**
+- **Two ways to play Java Edition** (both need a copy of the game you own):
   - **Official launcher (default):** Play adds an "Ember Client" profile to Mojang's Minecraft Launcher and opens it. You sign in there as usual, so Ember needs no Azure app. The profile uses `%APPDATA%\.ember\instance` as its game folder, so your normal `.minecraft` mods stay untouched. Close the official launcher before pressing Play, because it overwrites its profile list when it closes.
-  - **Demo:** Mojang's free demo world with Ember loaded. No account needed, singleplayer only.
   - **Microsoft sign-in (optional):** play straight from Ember. This needs an approved Azure app ID (see below). Ownership is checked at sign-in and again before every launch.
-- **Profiles (like CurseForge instances):** create profiles with any Minecraft Java release from 1.19 on, with Fabric, Quilt or no mod loader. Each profile has its own mods, worlds and settings folder. The built-in **Ember Client** profile (26.2 + Fabric) is the only one with Ember's HUD, zoom and fullbright, because the Ember mod is made for that version. Forge, NeoForge and versions older than 1.19 aren't supported yet.
+- **Profiles (like CurseForge instances):** create profiles with any Minecraft Java release from 1.8 on, with Fabric or Quilt (1.14+), Forge (1.13.2+), NeoForge (1.20.2+) or no mod loader. Forge and NeoForge are set up by running their own official installer, like other launchers do. Each profile has its own mods, worlds and settings folder. The built-in **Ember Client** profile (26.2 + Fabric) is the only one with Ember's HUD, zoom and fullbright, because the Ember mod is made for that version. Versions older than 1.8, and Forge for 1.12.2 and older, aren't supported.
 - **Other Minecraft games:** Ember finds Minecraft games installed from the Microsoft Store or Xbox app (Bedrock Edition, Dungeons, Legends, Education Edition, Preview) and shows a button to start each one. They start as they are: Ember's features are Java-only.
 - **Mods:** browse Modrinth for mods, resource packs and shaders, read a project's full description, and install it in one click. Required dependencies come along automatically. Installed items can be turned off or removed.
-- **Servers:** save servers and see players online, ping and icon. With Microsoft sign-in, Join connects directly. In official-launcher mode, Join opens the official launcher and your saved servers appear in the in-game **Multiplayer** list. The demo has no multiplayer.
+- **Servers:** save servers and see players online, ping and icon. With Microsoft sign-in, Join connects directly. In official-launcher mode, Join opens the official launcher and your saved servers appear in the in-game **Multiplayer** list.
 - **Gallery** of your screenshots, play-time stats on Home
 - **Themes:** Fire (dark), Ice (light) and Kawaii, with animated mascots and sounds
 - **Settings:** memory, resolution, fullscreen, Java arguments, live game console, quick links to the game, mods and screenshots folders

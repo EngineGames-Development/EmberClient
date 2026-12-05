@@ -28,7 +28,7 @@ async function search({ query = '', type = 'mod', offset = 0 } = {}) {
   const s = store.getSettings();
   if (type !== 'resourcepack' && s.loader === 'vanilla') throw new Error('Vanilla profiles have no mod loader. Use resource packs, or create a Fabric or Quilt profile.');
   const facets = [[`project_type:${type}`], [`versions:${s.minecraftVersion}`]];
-  if (type === 'mod') facets.push(s.loader === 'quilt' ? ['categories:quilt', 'categories:fabric'] : ['categories:fabric']);
+  if (type === 'mod') facets.push(s.loader === 'quilt' ? ['categories:quilt', 'categories:fabric'] : [`categories:${s.loader}`]);
   const url = `${API}/search?limit=24&offset=${offset}&index=${query ? 'relevance' : 'downloads'}`
     + `&query=${encodeURIComponent(query)}&facets=${encodeURIComponent(JSON.stringify(facets))}`;
   const r = await getJson(url, { headers: HEADERS });
@@ -75,7 +75,7 @@ async function view(projectId) {
 
 async function bestVersion(projectId, type) {
   const s = store.getSettings();
-  const loaders = type === 'mod' ? (s.loader === 'quilt' ? '["quilt","fabric"]' : '["fabric"]') : type === 'shader' ? '["iris","optifine"]' : '["minecraft"]';
+  const loaders = type === 'mod' ? (s.loader === 'quilt' ? '["quilt","fabric"]' : JSON.stringify([s.loader])) : type === 'shader' ? '["iris","optifine"]' : '["minecraft"]';
   if (type !== 'resourcepack' && s.loader === 'vanilla') throw new Error('Vanilla profiles have no mod loader.');
   const url = `${API}/project/${encodeURIComponent(projectId)}/version?game_versions=${encodeURIComponent(`["${s.minecraftVersion}"]`)}`
     + (type === 'resourcepack' ? '' : `&loaders=${encodeURIComponent(loaders)}`);

@@ -1,4 +1,4 @@
-// Demo-mode guards and the official-launcher profile merge. Run with: npm test
+// Launch guards and the official-launcher profile merge. Run with: npm test
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -19,13 +19,11 @@ const settings = { memoryMb: 1024, jvmArgs: '', width: 800, height: 600, fullscr
 const msa = { name: 'A', uuid: '11111111-1111-1111-1111-111111111111', token: 'tok12345', type: 'msa', xuid: '1' };
 const noop = () => {};
 
-test('demo credentials cannot start the full game', () => {
-  assert.throws(() => launch(result, auth.demoCredentials(), settings, noop, noop, {}), /only start the demo/);
-});
-
-test('demo cannot join a server or use real credentials', () => {
-  assert.throws(() => launch(result, auth.demoCredentials(), settings, noop, noop, { demo: true, server: 'a.b' }), /singleplayer/);
-  assert.throws(() => launch(result, msa, settings, noop, noop, { demo: true }), /singleplayer/);
+test('only verified Microsoft accounts can launch (no offline or demo credentials)', () => {
+  const fake = { name: 'Player', uuid: '00000000-0000-4000-8000-000000000000', token: '0', type: 'legacy', xuid: '0' };
+  assert.throws(() => launch(result, fake, settings, noop, noop, {}), /Microsoft account/);
+  assert.throws(() => launch(result, { ...msa, token: '' }, settings, noop, noop, {}), /Microsoft account/);
+  assert.ok(!('demoCredentials' in auth));
 });
 
 test('profile merge keeps other profiles and makes a backup', () => {

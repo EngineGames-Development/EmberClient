@@ -31,7 +31,7 @@ contextBridge.exposeInMainWorld('ember', {
   update: { status: () => call('update:status'), check: () => call('update:check'), install: () => call('update:install'), releases: () => call('open:releases'), onChange: on('update') },
   open: { folder: (w) => call('open:folder', w), login: (u) => call('open:login', u), url: (u) => call('open:url', u) },
   game: {
-    play: (server) => call('game:play', server), demo: () => call('game:demo'),
+    play: (server) => call('game:play', server),
     official: () => call('official:play'), officialStatus: () => call('official:status'), kill: () => call('game:kill'), running: () => call('game:running'),
     onProgress: on('progress'), onLog: on('log'), onState: on('game'),
   },

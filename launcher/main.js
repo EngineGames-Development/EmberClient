@@ -204,7 +204,7 @@ async function startGame(getCreds, opts) {
       send('game', { running: false, code, stats: stats.record(Date.now() - started) });
       if (!win.isVisible()) win.show();
     }, opts);
-    send('game', { running: true, demo: !!opts.demo });
+    send('game', { running: true });
     if (settings.closeOnLaunch) win.hide();
     return true;
   } finally {
@@ -217,8 +217,6 @@ handle('game:play', (server) => {
   const target = server == null || server === '' ? '' : address(server);
   return startGame(authenticatedCredentials, { server: target });
 });
-// Mojang's demo: no account, singleplayer only, always started with --demo.
-handle('game:demo', () => startGame(async () => auth.demoCredentials(), { demo: true }));
 
 // Full game through Mojang's official launcher, which handles sign-in and ownership itself.
 let officialBusy = false;

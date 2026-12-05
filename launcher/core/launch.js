@@ -48,24 +48,24 @@ function launch({ profile, java, classpath: cp }, creds, settings, onLog, onExit
     library_directory: libraries,
     resolution_width: String(settings.width),
     resolution_height: String(settings.height),
-    quickPlayMultiplayer: opts.demo ? '' : opts.server || '',
+    quickPlayMultiplayer: opts.server || '',
+    // Pre-1.13 argument names.
+    auth_session: creds.token,
+    user_properties: '{}',
+    game_assets: assets,
   };
-  // Demo mode: Mojang's official demo (no multiplayer). It can't be combined with a server or real credentials.
-  const demo = opts.demo === true;
-  if (demo && (opts.server || creds.type !== 'demo')) throw new Error('The demo is singleplayer only.');
-  if (!demo && creds.type === 'demo') throw new Error('Demo credentials can only start the demo.');
-  if (demo) vars.user_type = 'msa';
-  const features = { has_custom_resolution: !settings.fullscreen, is_quick_play_multiplayer: !demo && !!opts.server, is_demo_user: demo };
+  // Only verified Microsoft accounts can start the game from Ember.
+  if (creds.type !== 'msa' || !creds.token) throw new Error('Sign in with a Microsoft account that owns Minecraft: Java Edition.');
+  const features = { has_custom_resolution: !settings.fullscreen, is_quick_play_multiplayer: !!opts.server, is_demo_user: false };
 
   const jvm = [
     `-Xmx${settings.memoryMb}M`, `-Xms${Math.min(settings.memoryMb, 1024)}M`,
-    ...settings.jvmArgs.split(/\s+/).filter(Boolean),
+    // ZGC needs Java 15+; old versions run on Java 8, so drop flags it doesn't know.
+    ...settings.jvmArgs.split(/\s+/).filter(Boolean).filter((a) => (profile.javaMajor || 21) >= 15 || !/ZGC|ZGenerational/.test(a)),
     ...expand(profile.arguments.jvm, vars, features),
   ];
   const game = expand(profile.arguments.game, vars, features);
   if (settings.fullscreen) game.push('--fullscreen');
-  // Always pass --demo in demo mode, even if a version JSON lacks the is_demo_user rule.
-  if (demo && !game.includes('--demo')) game.push('--demo');
 
   // Never show the access token, or the xuid, in the console page.
   const hidden = [creds.token, creds.xuid].filter((v) => typeof v === 'string' && v.length > 4);

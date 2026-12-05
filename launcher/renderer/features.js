@@ -388,7 +388,7 @@ api.update.status().then(renderUpdate);
 $$('[data-folder]').forEach((b) => b.addEventListener('click', () => api.open.folder(b.dataset.folder)));
 
 /* ---------------- profiles (version + loader per profile) ---------------- */
-const LOADER_NAMES = { fabric: 'Fabric', quilt: 'Quilt', vanilla: 'Vanilla' };
+const LOADER_NAMES = { fabric: 'Fabric', quilt: 'Quilt', forge: 'Forge', neoforge: 'NeoForge', vanilla: 'Vanilla' };
 async function renderProfiles() {
   const data = await api.profiles.list();
   const sel = $('#profile-select');

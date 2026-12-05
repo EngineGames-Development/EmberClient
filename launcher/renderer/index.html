@@ -72,7 +72,7 @@
           <div class="play-meta">
             <div class="who"><canvas class="avatar" width="8" height="8"></canvas><div><b id="who-name">No account</b><small id="who-type">Add one to play</small></div></div>
             <div class="progress-text" id="progress-text">Ready when you are.</div>
-            <div class="alt-play"><button class="btn" id="home-demo">Try the demo</button><span id="home-games"></span><button class="btn link" id="home-modes">Other ways to play</button></div>
+            <div class="alt-play"><span id="home-games"></span><button class="btn link" id="home-modes">Other ways to play</button></div>
           </div>
         </div>
       </div>
@@ -139,7 +139,7 @@
     <!-- ACCOUNTS -->
     <section class="page" data-page="accounts">
       <h2 class="stagger">Accounts</h2>
-      <p class="sub stagger">Three ways to play Ember. The full game always needs a Minecraft: Java Edition you own.</p>
+      <p class="sub stagger">Two ways to play Ember. The full game always needs a Minecraft: Java Edition you own.</p>
       <div class="account-list" id="account-list"></div>
       <div class="add-grid modes">
         <div class="panel stagger mode-panel recommended">
@@ -147,11 +147,6 @@
           <h3>Official launcher</h3>
           <p class="muted">Adds an “Ember Client” profile to Mojang’s Minecraft Launcher and opens it. You sign in there, as usual. Your normal .minecraft mods stay untouched.</p>
           <button class="btn primary" id="official-play">Play with the official launcher</button>
-        </div>
-        <div class="panel stagger mode-panel">
-          <h3>Demo</h3>
-          <p class="muted">Mojang’s free demo world with Ember loaded. No account needed. Singleplayer only, so servers are off.</p>
-          <button class="btn" id="demo-play">Try the demo</button>
         </div>
         <div class="panel stagger mode-panel">
           <h3>Microsoft sign-in</h3>
@@ -241,10 +236,12 @@
         <select id="np-loader">
           <option value="fabric">Fabric</option>
           <option value="quilt">Quilt</option>
+          <option value="forge">Forge</option>
+          <option value="neoforge">NeoForge</option>
           <option value="vanilla">Vanilla (no mods)</option>
         </select>
       </label>
-      <small class="muted">The Ember HUD, zoom and fullbright are only in the “Ember Client” profile (Minecraft 26.2). Forge and NeoForge aren't supported yet.</small>
+      <small class="muted">Minecraft 1.8 and newer. Fabric and Quilt need 1.14+, Forge 1.13.2+, NeoForge 1.20.2+. The Ember HUD, zoom and fullbright are only in the “Ember Client” profile (Minecraft 26.2).</small>
       <div class="row center">
         <button class="btn primary" id="np-create">Create</button>
         <button class="btn" id="np-cancel">Cancel</button>

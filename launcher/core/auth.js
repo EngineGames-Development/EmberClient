@@ -163,12 +163,4 @@ async function credentialsFor(id, refreshed = false) {
   return { name: acc.name, uuid: acc.uuid, token: acc.mcToken, type: 'msa', xuid: acc.xuid };
 }
 
-/**
- * Credentials for Mojang's official demo. Type 'demo' is only accepted by launch() together with --demo,
- * so these can never start full play, and they carry no token.
- */
-function demoCredentials() {
-  return { name: 'Player', uuid: '00000000-0000-4000-8000-000000000000', token: '0', type: 'demo', xuid: '0' };
-}
-
-module.exports = { list, remove, select, startDeviceLogin, finishDeviceLogin, credentialsFor, demoCredentials };
+module.exports = { list, remove, select, startDeviceLogin, finishDeviceLogin, credentialsFor };

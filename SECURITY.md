@@ -24,7 +24,6 @@ Only the latest launcher release gets security fixes. Older exes don't update th
 ### Play modes
 
 - **Official launcher:** Ember never sees your account or tokens; Mojang's launcher handles sign-in and ownership. Ember only edits `launcher_profiles.json` to add or update its own "Ember Client" profile, keeps every other profile, and saves a copy as `launcher_profiles.json.ember-backup` first. It also adds your saved servers to the instance's `servers.dat` (the in-game server list), keeping servers already there and leaving a damaged file untouched. It refuses to touch a damaged file, and asks you to close the official launcher first.
-- **Demo:** uses no account and no token. Demo launches always get Mojang's `--demo` flag and can't join servers. Demo credentials are rejected for a full launch, so the demo can't be turned into the full game from the launcher.
 - **Full play from Ember** always needs a verified Microsoft account that owns the game. There are no offline accounts.
 
 ### Updates
@@ -36,7 +35,14 @@ Only the latest launcher release gets security fixes. Older exes don't update th
 
 ### Profiles and other games
 
-- Profiles only accept a Minecraft release from Mojang's version list and the loaders Fabric, Quilt or none, and each one is stored in its own folder under `%APPDATA%\.ember\instances`. Profile files with unknown loaders, odd IDs or paths are ignored.
+- **Forge and NeoForge** are set up with their official installer, the same way other launchers do it:
+  - The installer is downloaded over HTTPS from the loader's own Maven (`maven.minecraftforge.net`, `maven.neoforged.net`).
+  - It only runs if its SHA-1 matches the Maven checksum.
+  - It runs with Mojang's Java runtime, which means it runs code from the Forge or NeoForge project on your PC.
+- **Log4Shell protection for old versions:** Minecraft 1.7 to 1.18 always gets Mojang's patched log4j configuration, and lookups are switched off for every version.
+- **Native libraries** of versions older than 1.19 are unpacked by Ember's own zip reader. Every path is checked, so a damaged or hostile jar can't write outside the natives folder.
+
+- Profiles only accept a Minecraft release from Mojang's version list and the loaders Fabric, Quilt, Forge, NeoForge or none, and each one is stored in its own folder under `%APPDATA%\.ember\instances`. Profile files with unknown loaders, odd IDs or paths are ignored.
 - Only the built-in profile gets the Ember mod.
 - Other Minecraft games are found through Windows' Start-menu list and started by Windows itself. The launcher only starts IDs that are on that list right now.
 

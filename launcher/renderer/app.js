@@ -345,7 +345,6 @@ async function playOfficial() {
   Mascot.cheer();
 }
 
-const playDemo = () => startMode(() => api.game.demo());
 const officialName = () => (settings.profileId && settings.profileId !== 'ember' ? 'Ember: ' + settings.profileName : 'Ember Client');
 
 play.addEventListener('click', () => {
@@ -354,8 +353,6 @@ play.addEventListener('click', () => {
   else playOfficial();
 });
 $('#official-play').addEventListener('click', playOfficial);
-$('#demo-play').addEventListener('click', playDemo);
-$('#home-demo').addEventListener('click', playDemo);
 $('#home-modes').addEventListener('click', () => go('accounts'));
 
 api.game.onProgress(({ stage, fraction }) => {
@@ -366,11 +363,10 @@ api.game.onProgress(({ stage, fraction }) => {
   ptext.textContent = stage + (pct > 0 && pct < 100 ? ` · ${pct}%` : '…');
 });
 
-api.game.onState(({ running, code, demo }) => {
-  document.body.classList.toggle('demo-running', !!(running && demo));
+api.game.onState(({ running, code }) => {
   if (running) {
     setState('running');
-    ptext.textContent = demo ? 'Demo starting. Singleplayer only.' : 'Have fun! Minecraft is starting.';
+    ptext.textContent = 'Have fun! Minecraft is starting.';
     const r = play.getBoundingClientRect();
     Embers.burst(r.left + r.width / 2, r.top + r.height / 2, 70);
     Mascot.cheer(); Mascot.say(LINES[settings.theme].launch, 4000);

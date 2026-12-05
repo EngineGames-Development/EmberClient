@@ -26,7 +26,7 @@ const paths = {
 
 // Profiles: each has its own Minecraft version, mod loader and game folder (like CurseForge instances).
 // "ember" is the built-in Ember Client profile; only it gets the Ember mod, which is made for 26.2 + Fabric.
-const LOADERS = ['fabric', 'quilt', 'vanilla'];
+const LOADERS = ['fabric', 'quilt', 'forge', 'neoforge', 'vanilla'];
 const EMBER_PROFILE = { id: 'ember', name: 'Ember Client', mcVersion: '26.2', loader: 'fabric', loaderVersion: '0.20.1', ember: true };
 const PROFILE_ID = /^[a-z0-9-]{1,40}$/;
 const validProfile = (p) => p && PROFILE_ID.test(p.id) && typeof p.name === 'string' && p.name.length >= 1 && p.name.length <= 40

@@ -30,7 +30,7 @@ test('bad or forged profiles are dropped', () => {
   const file = store.paths.profilesFile;
   fs.writeFileSync(file, JSON.stringify({ selected: 'x', list: [
     { id: '../evil', name: 'E', mcVersion: '1.21', loader: 'fabric', loaderVersion: '1' },
-    { id: 'forge', name: 'F', mcVersion: '1.21', loader: 'forge', loaderVersion: '1' },
+    { id: 'rift', name: 'R', mcVersion: '1.13', loader: 'rift', loaderVersion: '1' },
     { id: 'ember', name: 'Fake', mcVersion: '1.8', loader: 'vanilla', ember: true },
     { id: 'x', name: 'X', mcVersion: '1.21', loader: 'fabric', loaderVersion: '0.16.0', ember: true },
   ] }));

@@ -6,6 +6,7 @@ const { execFile, spawn } = require('child_process');
 const { nativeImage } = require('electron');
 const { getJson } = require('./net');
 const { PROFILE_JSON } = require('./installer');
+const forge = require('./forge');
 const store = require('./store');
 const { safeJoin, isVersion } = require('./safe');
 const nbt = require('./nbt');
@@ -106,6 +107,11 @@ async function installFabricVersion(settings) {
   const kind = settings.loader || 'fabric';
   if (!isVersion(mc)) throw new Error('Invalid Minecraft version in this profile.');
   if (kind === 'vanilla') return mc; // the official launcher installs vanilla versions itself
+  if (kind === 'forge' || kind === 'neoforge') {
+    // Run the loader's own installer into .minecraft, where the official launcher looks for versions.
+    const java = await require('./installer').javaForVersion(mc, () => {});
+    return (await forge.install(kind, mc, loader, mcRoot(), java, () => {})).id;
+  }
   if (!isVersion(loader) || !PROFILE_JSON[kind]) throw new Error('Invalid loader in this profile.');
   const fabric = await getJson(PROFILE_JSON[kind](mc, loader));
   if (!isVersion(fabric.id) || fabric.inheritsFrom !== mc) throw new Error('Unexpected loader profile.');
