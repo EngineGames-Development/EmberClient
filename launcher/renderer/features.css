@@ -18,7 +18,7 @@
 .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
 .mod-card {
   display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--radius); min-height: 104px;
-  background: var(--surface); border: 1px solid var(--line); animation: rise .45s var(--ease) both;
+  background: var(--surface); border: 1px solid var(--line); animation: rise .45s var(--ease) backwards;
   transition: transform .35s var(--spring), border-color .3s, background .3s;
 }
 .mod-card:hover { transform: translateY(-3px); border-color: rgba(var(--accent-rgb), .45); background: var(--surface-2); }
@@ -47,7 +47,7 @@
 .installed-list, .server-list { display: grid; gap: 10px; max-width: 860px; }
 .inst, .server {
   display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line);
-  animation: rise .45s var(--ease) both; transition: opacity .3s, transform .35s var(--spring), border-color .3s;
+  animation: rise .45s var(--ease) backwards; transition: opacity .3s, transform .35s var(--spring), border-color .3s;
 }
 .inst:hover, .server:hover { transform: translateX(3px); border-color: rgba(var(--accent-rgb), .35); }
 .inst.off { opacity: .55; }
@@ -80,7 +80,7 @@
 .cards { margin-top: 26px; }
 
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.shot { padding: 0; border-radius: 14px; overflow: hidden; text-align: left; background: var(--surface); border: 1px solid var(--line); animation: rise .45s var(--ease) both; transition: transform .35s var(--spring), border-color .3s; }
+.shot { padding: 0; border-radius: 14px; overflow: hidden; text-align: left; background: var(--surface); border: 1px solid var(--line); animation: rise .45s var(--ease) backwards; transition: transform .35s var(--spring), border-color .3s; }
 .shot:hover { transform: translateY(-3px) scale(1.02); border-color: rgba(var(--accent-rgb), .5); }
 .shot-img { aspect-ratio: 16 / 9; background: var(--surface-2) center / cover no-repeat; opacity: .3; transition: opacity .4s; }
 .shot.loaded .shot-img { opacity: 1; }
@@ -145,3 +145,5 @@
 /* Mojang usage-guidelines disclaimer */
 .disclaimer { margin: 18px 0 0; font-size: 10.5px; letter-spacing: .04em; opacity: .55; text-align: center; }
 small.disclaimer { display: block; text-align: left; margin-top: 8px; }
+
+.mod-detail-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }

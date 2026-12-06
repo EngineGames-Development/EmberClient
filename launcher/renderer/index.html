@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://cdn.modrinth.com; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Ember Launcher</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="themes.css">
@@ -219,9 +219,11 @@
         <h2>Console</h2>
         <input id="log-filter" placeholder="Filter…" spellcheck="false">
         <button class="btn" id="log-copy">Copy</button>
+        <button class="btn" id="log-save">Save</button>
         <button class="btn" id="log-clear">Clear</button>
         <button class="btn danger" id="kill" disabled>Stop game</button>
       </div>
+      <small id="log-count" class="muted log-count">No output yet. Start the game to see its log here.</small>
       <pre id="log" class="log stagger"></pre>
     </section>
   </main>
@@ -269,11 +271,11 @@
           <div class="mod-detail-icon" id="mod-detail-icon"></div>
           <div><small id="mod-detail-type"></small><h3 id="mod-detail-title">Project details</h3><p id="mod-detail-author"></p></div>
         </div>
-        <button class="btn" id="mod-detail-close" aria-label="Close project details">✕</button>
+        <div class="mod-detail-actions"><button class="btn" id="mod-detail-open" title="Open the project page in your browser">Open on Modrinth ↗</button><button class="btn" id="mod-detail-close" aria-label="Close project details">✕</button></div>
       </header>
       <div class="mod-detail-meta" id="mod-detail-meta"></div>
       <p class="mod-detail-summary" id="mod-detail-summary"></p>
-      <iframe class="mod-detail-body" id="mod-detail-body" sandbox="" title="Project description"></iframe>
+      <iframe class="mod-detail-body" id="mod-detail-body" sandbox="allow-popups" title="Project description"></iframe>
     </article>
   </div>
 

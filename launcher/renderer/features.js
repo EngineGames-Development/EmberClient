@@ -111,23 +111,44 @@ const modTypeName = (type) => type === 'shader' ? 'Shader' : type === 'resourcep
 function modDetailMeta(label, value) {
   return value ? `<div><small>${esc(label)}</small><b>${esc(value)}</b></div>` : '';
 }
+// Links in project descriptions open in the normal browser (the sandboxed frame can only ask for a popup,
+// which the main process hands to the system browser). Relative links point at Modrinth.
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  if (node.tagName === 'A') {
+    const href = node.getAttribute('href') || '';
+    let url = null;
+    try { url = new URL(href, 'https://modrinth.com/'); } catch { /* invalid */ }
+    if (!href || href.startsWith('#') || !url || !/^https?:$/.test(url.protocol)) node.removeAttribute('href');
+    else { node.setAttribute('href', url.href); node.setAttribute('target', '_blank'); node.setAttribute('rel', 'noopener noreferrer'); node.setAttribute('title', url.href); }
+  }
+  if (node.tagName === 'IMG') {
+    const src = node.getAttribute('src') || '';
+    if (/^http:\/\//i.test(src)) node.setAttribute('src', 'https://' + src.slice(7));
+    node.setAttribute('loading', 'lazy');
+    node.setAttribute('referrerpolicy', 'no-referrer');
+  }
+});
 function renderModBody(body) {
   const content = DOMPurify.sanitize(marked.parse(body || ''), {
     USE_PROFILES: { html: true },
     ADD_TAGS: ['style'],
+    FORBID_TAGS: ['form', 'input', 'button', 'textarea', 'select'],
   });
   const text = getComputedStyle(document.body).getPropertyValue('--text').trim();
   const muted = getComputedStyle(document.body).getPropertyValue('--muted').trim();
   const accent = getComputedStyle(document.body).getPropertyValue('--accent-2').trim();
   $('#mod-detail-body').srcdoc = `<!doctype html>
     <html><head><meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://cdn.modrinth.com data:; style-src 'unsafe-inline'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <style>
       body { margin: 0; color: ${text}; font: 13px/1.65 system-ui, sans-serif; overflow-wrap: anywhere; }
       h1, h2, h3, h4 { line-height: 1.25; margin: 1.1em 0 .45em; }
       p, ul, ol, blockquote, pre, table { margin: .7em 0; }
       a { color: ${accent}; }
-      img { max-width: 100%; height: auto; }
+      img { max-width: 100%; height: auto; border-radius: 6px; }
+      a img { vertical-align: middle; }
+      a:hover { text-decoration: underline; }
+      iframe { display: none; }
       pre, code { font-family: Consolas, monospace; }
       pre { overflow: auto; padding: 12px; border-radius: 8px; background: rgba(0,0,0,.2); }
       blockquote { margin-left: 0; padding-left: 12px; border-left: 3px solid ${accent}; color: ${muted}; }
@@ -155,6 +176,7 @@ async function viewMod(id) {
     const project = await api.mods.view(id);
     if (request !== modDetailRequest) return;
     $('#mod-detail-type').textContent = modTypeName(project.projectType);
+    modDetailUrl = `https://modrinth.com/${project.projectType || 'mod'}/${project.slug || project.id}`;
     $('#mod-detail-title').textContent = project.title;
     $('#mod-detail-author').textContent = `by ${project.author || 'Unknown author'}`;
     $('#mod-detail-icon').innerHTML = project.icon
@@ -316,17 +338,35 @@ async function renderGallery() {
   }), { root: $('.page[data-page=gallery]') });
   $$('.shot', el).forEach((b) => {
     io.observe(b);
-    b.addEventListener('click', () => { if (!b.dataset.src) return; lbName = b.dataset.name; $('#lb-img').src = b.dataset.src; $('#lb-name').textContent = lbName; $('#lightbox').hidden = false; });
+    b.addEventListener('click', () => openShot(b.dataset.name));
   });
+}
+/** Opens a screenshot in the viewer, loading it first if the thumbnail isn't there yet. */
+async function openShot(name) {
+  if (!name) return;
+  const b = $('.shot').find((x) => x.dataset.name === name);
+  const src = b?.dataset.src || await api.shots.data(name).catch(() => null);
+  if (!src) { toast('Could not open that screenshot.', 'error'); return; }
+  if (b) b.dataset.src = src;
+  lbName = name; $('#lb-img').src = src; $('#lb-name').textContent = name; $('#lightbox').hidden = false;
+}
+function stepShot(dir) {
+  const names = $('.shot').map((x) => x.dataset.name);
+  const i = names.indexOf(lbName);
+  if (i >= 0 && names.length > 1) openShot(names[(i + dir + names.length) % names.length]);
 }
 $('#lb-close').addEventListener('click', () => { $('#lightbox').hidden = true; });
 $('#lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') $('#lightbox').hidden = true; });
 $('#mod-detail-close').addEventListener('click', closeModDetails);
+let modDetailUrl = '';
+$('#mod-detail-open').addEventListener('click', () => { if (modDetailUrl) api.open.url(modDetailUrl); });
 $('#mod-detail-modal').addEventListener('click', (e) => { if (e.target.id === 'mod-detail-modal') closeModDetails(); });
 $('#lb-del').addEventListener('click', async () => { await api.shots.remove(lbName); $('#lightbox').hidden = true; toast('Moved to trash'); renderGallery(); });
 $('#shots-refresh').addEventListener('click', renderGallery);
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { $('#lightbox').hidden = true; closeModDetails(); }
+  if (!$('#lightbox').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) stepShot(e.key === 'ArrowLeft' ? -1 : 1);
+  if (e.ctrlKey && e.key.toLowerCase() === 'f' && $('.page.active')?.dataset.page === 'console') { e.preventDefault(); $('#log-filter').focus(); }
 });
 
 /* ---------------- page hooks + keyboard shortcuts ---------------- */

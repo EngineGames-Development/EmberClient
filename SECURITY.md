@@ -62,7 +62,7 @@ Only the latest launcher release gets security fixes. Older exes don't update th
 - **The main process only trusts its own page.** Every request from the window is checked: the sender must be the launcher's page, and every argument is validated.
 - **Java arguments are restricted** to tuning flags (`-XX:…`, `-D…=…`). Options that load code or run commands (`-javaagent`, `-agentpath`, `-XX:OnError`, …) are refused.
 - **The game is started without a shell.** Arguments are passed as a list, so nothing in them can be interpreted as a command.
-- **Mod descriptions from Modrinth** are cleaned with DOMPurify and shown in a sandboxed frame that can't run scripts.
+- **Mod descriptions from Modrinth** are cleaned with DOMPurify and shown in a sandboxed frame that cannot run scripts. Images load over HTTPS from the hosts the mod author linked, without a referrer. A clicked link never opens inside Ember: it opens in your normal browser, and only `http`/`https` links are allowed.
 - **The release exe is hardened with Electron fuses:**
   - It can't be run as plain Node.js.
   - It ignores `NODE_OPTIONS` and `--inspect`.

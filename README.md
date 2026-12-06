@@ -36,7 +36,7 @@ The jar lands in `client/build/libs/`. To use it without the launcher, install i
 - **Servers:** save servers and see players online, ping and icon. With Microsoft sign-in, Join connects directly. In official-launcher mode, Join opens the official launcher and your saved servers appear in the in-game **Multiplayer** list.
 - **Gallery** of your screenshots, play-time stats on Home
 - **Themes:** Fire (dark), Ice (light) and Kawaii, with animated mascots and sounds
-- **Settings:** memory, resolution, fullscreen, Java arguments, live game console, quick links to the game, mods and screenshots folders
+- **Settings:** memory, resolution, fullscreen, Java arguments, live game console (also for games started through the official launcher, read from the profile's log file, with filter, copy and save), quick links to the game, mods and screenshots folders
 - **Auto-update:** the installed launcher downloads new versions from this repository's releases in the background and installs them when you restart it. The portable exe can't replace itself, so it only tells you when a new version is out.
 - Only one launcher window runs at a time, and it remembers its size and position.
 

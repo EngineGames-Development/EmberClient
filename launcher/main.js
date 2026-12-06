@@ -12,6 +12,7 @@ const stats = require('./core/stats');
 const official = require('./core/official');
 const updater = require('./core/updater');
 const profiles = require('./core/profiles');
+const { watchGame } = require('./core/watch');
 const { screen } = require('electron');
 
 let win;
@@ -19,6 +20,8 @@ let game = null;
 let loginCancelled = false;
 let credentialsRequest = null;
 let launching = false;
+/** Game started through the official launcher: { stop, running, started }. */
+let external = null;
 
 // Release builds refuse Chromium's remote-debugging switches, which would expose the IPC bridge.
 if (app.isPackaged && ['remote-debugging-port', 'remote-debugging-pipe', 'inspect', 'inspect-brk'].some((s) => app.commandLine.hasSwitch(s))) {
@@ -60,7 +63,14 @@ function createWindow() {
 
 // Lock down every web contents: no new windows, no navigation away, no webviews.
 app.on('web-contents-created', (_e, contents) => {
-  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // No new windows. Links clicked in a mod description open in the system browser (http/https only).
+  contents.setWindowOpenHandler(({ url }) => {
+    try {
+      const u = new URL(url);
+      if ((u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password) shell.openExternal(u.href);
+    } catch { /* not a URL */ }
+    return { action: 'deny' };
+  });
   contents.on('will-navigate', (e) => e.preventDefault());
   // The mod description iframe may only show its srcdoc; clicked links must not load other pages.
   contents.on('will-frame-navigate', (e) => { if (!e.isMainFrame && !/^about:(srcdoc|blank)$/.test(e.url)) e.preventDefault(); });
@@ -139,24 +149,24 @@ handle('open:login', (url) => {
 });
 handle('open:url', (url) => {
   const allowed = ['https://aka.ms/mce-reviewappid', 'https://portal.azure.com/', 'https://www.minecraft.net/eula', 'https://www.minecraft.net/usage-guidelines'];
-  if (allowed.includes(url)) shell.openExternal(url);
+  if (allowed.includes(url) || (typeof url === 'string' && /^https:\/\/modrinth\.com\/(mod|shader|resourcepack|datapack|modpack|plugin)\/[\w.-]{1,64}$/.test(url))) shell.openExternal(url);
 });
 
-handle('game:running', () => !!game);
+handle('game:running', () => !!game || !!external?.running);
 handle('update:status', () => updater.status());
 handle('profiles:list', () => store.getProfiles());
 handle('profiles:versions', () => profiles.versions());
 handle('profiles:create', (p) => {
-  if (game || launching) throw new Error('Close the game first.');
+  if (game || launching || external?.running) throw new Error('Close the game first.');
   if (!p || typeof p !== 'object') throw new Error('Bad request.');
   return profiles.create({ name: str(p.name, 40), mcVersion: str(p.mcVersion, 64), loader: str(p.loader, 16) });
 });
 handle('profiles:select', (id) => {
-  if (game || launching) throw new Error('Close the game first.');
+  if (game || launching || external?.running) throw new Error('Close the game first.');
   return profiles.select(str(id, 40));
 });
 handle('profiles:remove', (id, files) => {
-  if (game || launching) throw new Error('Close the game first.');
+  if (game || launching || external?.running) throw new Error('Close the game first.');
   return profiles.remove(str(id, 40), files === true);
 });
 handle('games:list', () => official.games());
@@ -164,7 +174,7 @@ handle('games:play', (appId) => official.openGame(str(appId, 200)));
 handle('update:check', () => updater.check());
 handle('update:install', () => updater.install(!!game));
 handle('open:releases', () => shell.openExternal(updater.RELEASES));
-handle('game:kill', () => { if (game) game.kill(); });
+handle('game:kill', () => { if (game) game.kill(); else if (external?.running) throw new Error('Close Minecraft from the game window; it was started by the official launcher.'); });
 
 handle('mods:search', (q) => mods.search(q && typeof q === 'object' ? { query: q.query, type: q.type, offset: q.offset } : {}));
 handle('mods:install', (id) => mods.install(str(id, 64), (stage) => send('mods:progress', { id, stage })).then(() => mods.list()));
@@ -185,12 +195,17 @@ handle('shots:list', () => stats.screenshots());
 handle('shots:data', (n) => stats.screenshotData(str(n, 260)));
 handle('shots:delete', (n) => stats.deleteScreenshot(str(n, 260)));
 
-const report = (stage, fraction) => send('progress', { stage, fraction });
+const report = (stage, fraction) => {
+  send('progress', { stage, fraction });
+  // Progress on the taskbar icon too, so it's visible while the window is in the background.
+  if (win && !win.isDestroyed()) win.setProgressBar(fraction > 0 && fraction < 1 ? fraction : -1);
+};
 const BUNDLED_MODS = path.join(__dirname, 'mods');
 
 /** Installs, then starts the game with credentials from `getCreds` (checked again right before launch). */
 async function startGame(getCreds, opts) {
-  if (game || launching) throw new Error(game ? 'The game is already running.' : 'The game is already starting.');
+  if (game || launching || external?.running) throw new Error(launching ? 'The game is already starting.' : 'The game is already running.');
+  external?.stop(); external = null;
   launching = true;
   try {
     const settings = store.getSettings();
@@ -221,16 +236,35 @@ handle('game:play', (server) => {
 // Full game through Mojang's official launcher, which handles sign-in and ownership itself.
 let officialBusy = false;
 handle('official:play', async () => {
+  if (game || external?.running) throw new Error('The game is already running.');
   if (officialBusy || launching) throw new Error('Already preparing the game.');
   officialBusy = true;
   try {
     const settings = store.getSettings();
-    return await official.playWithOfficialLauncher(settings, report,
+    const result = await official.playWithOfficialLauncher(settings, report,
       (s, r) => installer.installMods(s, r, BUNDLED_MODS));
+    followOfficialGame();
+    return result;
   } finally {
     officialBusy = false;
   }
 });
+/** Shows the official launcher's game in Ember: Play button state, console lines and play time. */
+function followOfficialGame() {
+  external?.stop();
+  const ext = { running: false, started: 0, stop: () => {} };
+  external = ext;
+  send('log', '[Ember] Waiting for Minecraft to start from the official launcher…');
+  ext.stop = watchGame(store.paths.instance, {
+    onStart: () => { ext.running = true; ext.started = Date.now(); send('game', { running: true, external: true }); },
+    onLog: (line) => send('log', line),
+    onExit: (started) => {
+      if (external === ext) external = null;
+      send('game', started ? { running: false, code: 0, stats: stats.record(Date.now() - ext.started) } : { running: false, code: null, waited: true });
+    },
+  });
+}
+
 handle('official:status', async () => ({ installed: !!(await official.findOfficialLauncher()) }));
 
 // --- Renderer self-test (EMBER_SELFTEST=1, development only): capture screenshots without launching gameplay.

@@ -75,11 +75,12 @@ function launch({ profile, java, classpath: cp }, creds, settings, onLog, onExit
   const child = spawn(javaExe, [...jvm, profile.mainClass, ...game], { cwd: instance, windowsHide: false, shell: false });
   const pipe = (stream) => {
     let buf = '';
+    const xml = xmlLog((l) => onLog(redacted(l)));
     stream.on('data', (d) => {
       buf += d.toString();
       const lines = buf.split(/\r?\n/);
       buf = lines.pop() ?? '';
-      for (const l of lines) onLog(redacted(l));
+      for (const l of lines) xml(l);
     });
   };
   pipe(child.stdout);
@@ -89,4 +90,41 @@ function launch({ profile, java, classpath: cp }, creds, settings, onLog, onExit
   return child;
 }
 
-module.exports = { launch };
+/**
+ * Mojang's log config prints log4j XML events to the console. Turns them back into readable
+ * "[12:34:56] [thread/LEVEL]: message" lines; plain lines pass through unchanged.
+ * @param {(line: string) => void} emit
+ */
+function xmlLog(emit) {
+  /** @type {string | null} */ let head = null;
+  /** @type {string[] | null} */ let msg = null;
+  const attr = (/** @type {string} */ s, /** @type {string} */ n) => (s.match(new RegExp(n + '="([^"]*)"')) || [])[1] || '';
+  const OPEN = /^<log4j:(Message|Throwable)><!\[CDATA\[/;
+  return (/** @type {string} */ line) => {
+    if (msg !== null) {
+      const end = line.indexOf(']]>');
+      if (end < 0) { msg.push(line); return; }
+      msg.push(line.slice(0, end));
+      const [first, ...more] = msg;
+      emit((head || '') + first); more.forEach((m) => emit(m));
+      msg = null; return;
+    }
+    const t = line.trim();
+    if (t.startsWith('<log4j:Event')) {
+      const ts = Number(attr(t, 'timestamp'));
+      const time = ts ? new Date(ts).toTimeString().slice(0, 8) : '';
+      head = `[${time}] [${attr(t, 'thread')}/${attr(t, 'level')}]: `;
+      return;
+    }
+    if (head !== null && OPEN.test(t)) {
+      const body = t.replace(OPEN, '');
+      const end = body.indexOf(']]>');
+      if (end >= 0) { emit(head + body.slice(0, end)); return; }
+      msg = [body]; return;
+    }
+    if (head !== null && /^<\/?log4j:/.test(t)) { if (t === '</log4j:Event>') head = null; return; }
+    if (t) emit(line);
+  };
+}
+
+module.exports = { launch, xmlLog };

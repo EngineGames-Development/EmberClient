@@ -10,7 +10,7 @@ const MODULES = ['FPS', 'CPS', 'Coordinates', 'Direction', 'Ping', 'Speed', 'Clo
 
 let settings = {};
 let accounts = { selected: null, list: [] };
-let state = 'idle'; // idle | busy | running
+let state = 'idle'; // idle | busy | waiting | running
 
 /* ---------------- themed particles: embers / snowflakes / hearts ---------------- */
 const Embers = (() => {
@@ -305,18 +305,22 @@ const play = $('#play'), label = $('.play-label b', play), fill = $('.play-fill'
 
 function setState(s) {
   state = s;
-  play.classList.toggle('busy', s === 'busy');
+  play.classList.toggle('busy', s === 'busy' || s === 'waiting');
+  play.classList.toggle('waiting', s === 'waiting');
   play.classList.toggle('running', s === 'running');
   $('#kill').disabled = s !== 'running';
   if (s === 'idle') { label.textContent = 'PLAY'; fill.style.transform = 'scaleX(0)'; }
   if (s === 'running') { label.textContent = 'PLAYING'; fill.style.transform = 'scaleX(0)'; }
+  if (s === 'waiting') { label.textContent = 'WAITING'; fill.style.transform = 'scaleX(1)'; }
+  document.body.dataset.game = s;
 }
 
 play.addEventListener('mouseenter', () => { if (state === 'idle') { Mascot.excited(true); Mascot.say(LINES[settings.theme].hover, 1500); } });
 play.addEventListener('mouseleave', () => Mascot.excited(false));
 /** Shared start sequence for every play mode. */
 async function startMode(run) {
-  if (state !== 'idle') { if (state === 'running') go('console'); else toast('Already preparing the game.'); return false; }
+  if (state === 'running') { go('console'); return false; }
+  if (state !== 'idle') { toast(state === 'waiting' ? 'Press Play in the Minecraft Launcher. Ember shows the game here once it starts.' : 'Already preparing the game.'); return false; }
   const r = play.getBoundingClientRect();
   Embers.burst(r.left + r.width / 2, r.top + r.height / 2, 26);
   go('home');
@@ -339,7 +343,7 @@ async function startMode(run) {
 async function playOfficial() {
   const ok = await startMode(() => api.game.official());
   if (!ok) return;
-  setState('idle');
+  if (state === 'busy') setState('waiting');
   ptext.textContent = `In the Minecraft Launcher, pick “${officialName()}” next to the Play button.`;
   toast(`Profile added. Pick “${officialName()}” in the Minecraft Launcher and press Play.`, 'ok');
   Mascot.cheer();
@@ -357,19 +361,25 @@ $('#home-modes').addEventListener('click', () => go('accounts'));
 
 api.game.onProgress(({ stage, fraction }) => {
   if (state !== 'busy') return;
+  ptext.classList.add('live');
   const pct = Math.round((fraction || 0) * 100);
   label.textContent = pct > 0 && pct < 100 ? pct + '%' : 'PREPARING';
   fill.style.transform = `scaleX(${fraction || 0})`;
   ptext.textContent = stage + (pct > 0 && pct < 100 ? ` · ${pct}%` : '…');
 });
 
-api.game.onState(({ running, code }) => {
+api.game.onState(({ running, code, waited }) => {
+  ptext.classList.remove('live');
   if (running) {
     setState('running');
-    ptext.textContent = 'Have fun! Minecraft is starting.';
+    ptext.textContent = 'Minecraft is running. Open the console to follow the log.';
+    toast('Minecraft started. Have fun!', 'ok');
     const r = play.getBoundingClientRect();
     Embers.burst(r.left + r.width / 2, r.top + r.height / 2, 70);
     Mascot.cheer(); Mascot.say(LINES[settings.theme].launch, 4000);
+  } else if (waited) {
+    setState('idle');
+    ptext.textContent = "Minecraft wasn't started from the official launcher. Press Play again any time.";
   } else {
     setState('idle');
     ptext.textContent = code === 0 || code === null ? 'See you next time.' : `Minecraft closed unexpectedly (code ${code}). Check the console.`;
@@ -398,14 +408,22 @@ api.game.onLog((line) => {
   logEl.append(lineEl(line));
   if (stick) logEl.scrollTop = logEl.scrollHeight;
 });
+setInterval(updateLogCount, 1000);
 $('#log-filter').addEventListener('input', (e) => {
   const f = e.target.value.toLowerCase();
   logEl.replaceChildren(...logLines.filter((l) => !f || l.toLowerCase().includes(f)).map(lineEl));
   logEl.scrollTop = logEl.scrollHeight;
 });
 $('#log-copy').addEventListener('click', () => { navigator.clipboard.writeText(logLines.join('\n')); toast('Log copied'); });
-$('#log-clear').addEventListener('click', () => { logLines.length = 0; logEl.textContent = ''; });
-$('#kill').addEventListener('click', () => api.game.kill());
+$('#log-clear').addEventListener('click', () => { logLines.length = 0; logEl.textContent = ''; updateLogCount(); });
+$('#kill').addEventListener('click', () => api.game.kill().catch((e) => toast(e.message, 'error')));
+$('#log-save').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([logLines.join('\n')], { type: 'text/plain' }));
+  a.download = 'ember-log-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.txt';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+function updateLogCount() { const n = $('#log-count'); if (n) n.textContent = logLines.length ? logLines.length + ' lines' : 'No output yet. Start the game to see its log here.'; }
 
 /* ---------------- boot ---------------- */
 (async () => {
